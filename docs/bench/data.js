@@ -1,174 +1,8 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796924180466,
+  "lastUpdate": 1797015425375,
   "repoUrl": "https://github.com/moov-io/pamspr",
   "entries": {
     "moov-io/pamspr": [
-      {
-        "commit": {
-          "author": {
-            "name": "Adam Shannon",
-            "username": "adamdecaf",
-            "email": "adamkshannon@gmail.com"
-          },
-          "committer": {
-            "name": "GitHub",
-            "username": "web-flow",
-            "email": "noreply@github.com"
-          },
-          "id": "ff465a84d190895c44e5a38da112bafc9f38c017",
-          "message": "ci: run streaming-writer Go benchmarks in this repository (#19)",
-          "timestamp": "2026-09-14T18:43:40Z",
-          "url": "https://github.com/moov-io/pamspr/commit/ff465a84d190895c44e5a38da112bafc9f38c017"
-        },
-        "date": 1789411512626,
-        "tool": "go",
-        "benches": [
-          {
-            "name": "BenchmarkStreamingWriter_vs_TraditionalWriter/Traditional_Writer_100_payments",
-            "value": 194251,
-            "unit": "ns/op\t  359670 B/op\t     431 allocs/op",
-            "extra": "5950 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkStreamingWriter_vs_TraditionalWriter/Traditional_Writer_100_payments - ns/op",
-            "value": 194251,
-            "unit": "ns/op",
-            "extra": "5950 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkStreamingWriter_vs_TraditionalWriter/Traditional_Writer_100_payments - B/op",
-            "value": 359670,
-            "unit": "B/op",
-            "extra": "5950 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkStreamingWriter_vs_TraditionalWriter/Traditional_Writer_100_payments - allocs/op",
-            "value": 431,
-            "unit": "allocs/op",
-            "extra": "5950 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkStreamingWriter_vs_TraditionalWriter/Streaming_Writer_100_payments",
-            "value": 192998,
-            "unit": "ns/op\t  359668 B/op\t     431 allocs/op",
-            "extra": "5834 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkStreamingWriter_vs_TraditionalWriter/Streaming_Writer_100_payments - ns/op",
-            "value": 192998,
-            "unit": "ns/op",
-            "extra": "5834 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkStreamingWriter_vs_TraditionalWriter/Streaming_Writer_100_payments - B/op",
-            "value": 359668,
-            "unit": "B/op",
-            "extra": "5834 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkStreamingWriter_vs_TraditionalWriter/Streaming_Writer_100_payments - allocs/op",
-            "value": 431,
-            "unit": "allocs/op",
-            "extra": "5834 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkStreamingWriter_vs_TraditionalWriter/Traditional_Writer_1000_payments",
-            "value": 2051337,
-            "unit": "ns/op\t 3023347 B/op\t    4042 allocs/op",
-            "extra": "592 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkStreamingWriter_vs_TraditionalWriter/Traditional_Writer_1000_payments - ns/op",
-            "value": 2051337,
-            "unit": "ns/op",
-            "extra": "592 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkStreamingWriter_vs_TraditionalWriter/Traditional_Writer_1000_payments - B/op",
-            "value": 3023347,
-            "unit": "B/op",
-            "extra": "592 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkStreamingWriter_vs_TraditionalWriter/Traditional_Writer_1000_payments - allocs/op",
-            "value": 4042,
-            "unit": "allocs/op",
-            "extra": "592 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkStreamingWriter_vs_TraditionalWriter/Streaming_Writer_1000_payments",
-            "value": 2097539,
-            "unit": "ns/op\t 3023349 B/op\t    4042 allocs/op",
-            "extra": "571 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkStreamingWriter_vs_TraditionalWriter/Streaming_Writer_1000_payments - ns/op",
-            "value": 2097539,
-            "unit": "ns/op",
-            "extra": "571 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkStreamingWriter_vs_TraditionalWriter/Streaming_Writer_1000_payments - B/op",
-            "value": 3023349,
-            "unit": "B/op",
-            "extra": "571 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkStreamingWriter_vs_TraditionalWriter/Streaming_Writer_1000_payments - allocs/op",
-            "value": 4042,
-            "unit": "allocs/op",
-            "extra": "571 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkStreamingWriter_vs_TraditionalWriter/Traditional_Writer_10000_payments",
-            "value": 21205757,
-            "unit": "ns/op\t42777537 B/op\t   40137 allocs/op",
-            "extra": "52 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkStreamingWriter_vs_TraditionalWriter/Traditional_Writer_10000_payments - ns/op",
-            "value": 21205757,
-            "unit": "ns/op",
-            "extra": "52 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkStreamingWriter_vs_TraditionalWriter/Traditional_Writer_10000_payments - B/op",
-            "value": 42777537,
-            "unit": "B/op",
-            "extra": "52 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkStreamingWriter_vs_TraditionalWriter/Traditional_Writer_10000_payments - allocs/op",
-            "value": 40137,
-            "unit": "allocs/op",
-            "extra": "52 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkStreamingWriter_vs_TraditionalWriter/Streaming_Writer_10000_payments",
-            "value": 21545836,
-            "unit": "ns/op\t42777596 B/op\t   40138 allocs/op",
-            "extra": "56 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkStreamingWriter_vs_TraditionalWriter/Streaming_Writer_10000_payments - ns/op",
-            "value": 21545836,
-            "unit": "ns/op",
-            "extra": "56 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkStreamingWriter_vs_TraditionalWriter/Streaming_Writer_10000_payments - B/op",
-            "value": 42777596,
-            "unit": "B/op",
-            "extra": "56 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkStreamingWriter_vs_TraditionalWriter/Streaming_Writer_10000_payments - allocs/op",
-            "value": 40138,
-            "unit": "allocs/op",
-            "extra": "56 times\n4 procs"
-          }
-        ]
-      },
       {
         "commit": {
           "author": {
@@ -14940,6 +14774,172 @@ window.BENCHMARK_DATA = {
             "value": 40137,
             "unit": "allocs/op",
             "extra": "63 times\n2 procs"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "Adam Shannon",
+            "username": "adamdecaf",
+            "email": "adamkshannon@gmail.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "username": "web-flow",
+            "email": "noreply@github.com"
+          },
+          "id": "1f536ed47c10257198e4a878059977e399d91e97",
+          "message": "ci: bump the zizmor reusable workflow pin (#38)\n\nCo-authored-by: Adam Shannon <120951+adamdecaf@users.noreply.github.com>",
+          "timestamp": "2026-12-08T17:11:04Z",
+          "url": "https://github.com/moov-io/pamspr/commit/1f536ed47c10257198e4a878059977e399d91e97"
+        },
+        "date": 1797015424989,
+        "tool": "go",
+        "benches": [
+          {
+            "name": "BenchmarkStreamingWriter_vs_TraditionalWriter/Traditional_Writer_100_payments",
+            "value": 143742.5,
+            "unit": "ns/op\t359635 B/op\t431 allocs/op",
+            "extra": "8436 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkStreamingWriter_vs_TraditionalWriter/Traditional_Writer_100_payments - ns/op",
+            "value": 143742.5,
+            "unit": "ns/op",
+            "extra": "8436 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkStreamingWriter_vs_TraditionalWriter/Traditional_Writer_100_payments - B/op",
+            "value": 359635,
+            "unit": "B/op",
+            "extra": "8436 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkStreamingWriter_vs_TraditionalWriter/Traditional_Writer_100_payments - allocs/op",
+            "value": 431,
+            "unit": "allocs/op",
+            "extra": "8436 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkStreamingWriter_vs_TraditionalWriter/Streaming_Writer_100_payments",
+            "value": 141906.5,
+            "unit": "ns/op\t359634 B/op\t431 allocs/op",
+            "extra": "7641 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkStreamingWriter_vs_TraditionalWriter/Streaming_Writer_100_payments - ns/op",
+            "value": 141906.5,
+            "unit": "ns/op",
+            "extra": "7641 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkStreamingWriter_vs_TraditionalWriter/Streaming_Writer_100_payments - B/op",
+            "value": 359634,
+            "unit": "B/op",
+            "extra": "7641 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkStreamingWriter_vs_TraditionalWriter/Streaming_Writer_100_payments - allocs/op",
+            "value": 431,
+            "unit": "allocs/op",
+            "extra": "7641 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkStreamingWriter_vs_TraditionalWriter/Traditional_Writer_1000_payments",
+            "value": 1414073.5,
+            "unit": "ns/op\t3023013 B/op\t4041 allocs/op",
+            "extra": "841 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkStreamingWriter_vs_TraditionalWriter/Traditional_Writer_1000_payments - ns/op",
+            "value": 1414073.5,
+            "unit": "ns/op",
+            "extra": "841 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkStreamingWriter_vs_TraditionalWriter/Traditional_Writer_1000_payments - B/op",
+            "value": 3023013,
+            "unit": "B/op",
+            "extra": "841 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkStreamingWriter_vs_TraditionalWriter/Traditional_Writer_1000_payments - allocs/op",
+            "value": 4041,
+            "unit": "allocs/op",
+            "extra": "841 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkStreamingWriter_vs_TraditionalWriter/Streaming_Writer_1000_payments",
+            "value": 1416842.5,
+            "unit": "ns/op\t3023013 B/op\t4041 allocs/op",
+            "extra": "841 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkStreamingWriter_vs_TraditionalWriter/Streaming_Writer_1000_payments - ns/op",
+            "value": 1416842.5,
+            "unit": "ns/op",
+            "extra": "841 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkStreamingWriter_vs_TraditionalWriter/Streaming_Writer_1000_payments - B/op",
+            "value": 3023013,
+            "unit": "B/op",
+            "extra": "841 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkStreamingWriter_vs_TraditionalWriter/Streaming_Writer_1000_payments - allocs/op",
+            "value": 4041,
+            "unit": "allocs/op",
+            "extra": "841 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkStreamingWriter_vs_TraditionalWriter/Traditional_Writer_10000_payments",
+            "value": 17771244,
+            "unit": "ns/op\t42777206 B/op\t40136 allocs/op",
+            "extra": "67 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkStreamingWriter_vs_TraditionalWriter/Traditional_Writer_10000_payments - ns/op",
+            "value": 17771244,
+            "unit": "ns/op",
+            "extra": "67 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkStreamingWriter_vs_TraditionalWriter/Traditional_Writer_10000_payments - B/op",
+            "value": 42777206,
+            "unit": "B/op",
+            "extra": "67 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkStreamingWriter_vs_TraditionalWriter/Traditional_Writer_10000_payments - allocs/op",
+            "value": 40136,
+            "unit": "allocs/op",
+            "extra": "67 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkStreamingWriter_vs_TraditionalWriter/Streaming_Writer_10000_payments",
+            "value": 17713319.5,
+            "unit": "ns/op\t42777209 B/op\t40136 allocs/op",
+            "extra": "66 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkStreamingWriter_vs_TraditionalWriter/Streaming_Writer_10000_payments - ns/op",
+            "value": 17713319.5,
+            "unit": "ns/op",
+            "extra": "66 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkStreamingWriter_vs_TraditionalWriter/Streaming_Writer_10000_payments - B/op",
+            "value": 42777209,
+            "unit": "B/op",
+            "extra": "66 times\n2 procs"
+          },
+          {
+            "name": "BenchmarkStreamingWriter_vs_TraditionalWriter/Streaming_Writer_10000_payments - allocs/op",
+            "value": 40136,
+            "unit": "allocs/op",
+            "extra": "66 times\n2 procs"
           }
         ]
       }
