@@ -818,3 +818,40 @@ func TestACHPaymentValidateRejectsBadRouting(t *testing.T) {
 		t.Fatal("expected routing number 123456789 to fail ACHPayment.Validate")
 	}
 }
+
+func TestValidateFileStructure_RequiresSchedulesAndPayments(t *testing.T) {
+	v := NewValidator()
+
+	noSchedules, err := NewFileBuilder().WithHeader("TEST SYSTEM", "502", false).Build()
+	if err != nil {
+		t.Fatalf("Build() error = %v", err)
+	}
+	if err := v.ValidateFileStructure(noSchedules); err == nil {
+		t.Error("ValidateFileStructure() error = nil, want an error for a file with no schedules")
+	}
+
+	emptyThenFull, err := NewFileBuilder().
+		WithHeader("TEST SYSTEM", "502", false).
+		StartACHSchedule("000000000001", "Vendor", "12345678", "PPD").
+		StartACHSchedule("000000000002", "Vendor", "12345678", "PPD").
+		AddACHPayment(&ACHPayment{Amount: 100, PayeeName: "JOHN DOE", PaymentID: "PAY001"}).
+		Build()
+	if err != nil {
+		t.Fatalf("Build() error = %v", err)
+	}
+	if err := v.ValidateFileStructure(emptyThenFull); err == nil {
+		t.Error("ValidateFileStructure() error = nil, want an error for a schedule with no payments")
+	}
+
+	full, err := NewFileBuilder().
+		WithHeader("TEST SYSTEM", "502", false).
+		StartACHSchedule("000000000001", "Vendor", "12345678", "PPD").
+		AddACHPayment(&ACHPayment{Amount: 100, PayeeName: "JOHN DOE", PaymentID: "PAY001"}).
+		Build()
+	if err != nil {
+		t.Fatalf("Build() error = %v", err)
+	}
+	if err := v.ValidateFileStructure(full); err != nil {
+		t.Errorf("ValidateFileStructure() error = %v, want nil", err)
+	}
+}
