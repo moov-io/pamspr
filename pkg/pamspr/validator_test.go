@@ -818,3 +818,23 @@ func TestACHPaymentValidateRejectsBadRouting(t *testing.T) {
 		t.Fatal("expected routing number 123456789 to fail ACHPayment.Validate")
 	}
 }
+
+func TestValidateFileStructure_RejectsUnknownSECCode(t *testing.T) {
+	file, err := NewFileBuilder().
+		WithHeader("TEST SYSTEM", "502", false).
+		StartACHSchedule("000000000001", "Vendor", "12345678", "PPD").
+		AddACHPayment(&ACHPayment{Amount: 100, PayeeName: "JOHN DOE", PaymentID: "PAY001"}).
+		Build()
+	if err != nil {
+		t.Fatalf("Build() error = %v", err)
+	}
+	v := NewValidator()
+	if err := v.ValidateFileStructure(file); err != nil {
+		t.Fatalf("ValidateFileStructure() error = %v", err)
+	}
+
+	file.Schedules[0].(*ACHSchedule).Header.StandardEntryClassCode = "XYZ"
+	if err := v.ValidateFileStructure(file); err == nil {
+		t.Fatal("ValidateFileStructure() error = nil, want an error for SEC code XYZ")
+	}
+}

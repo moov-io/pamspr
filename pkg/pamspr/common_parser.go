@@ -27,6 +27,11 @@ func (p *CommonParser) ParseCARSTASBETC(line string) (*CARSTASBETC, error) {
 		return nil, fmt.Errorf("no field definitions for CARS/TAS/BETC record")
 	}
 
+	amount, err := parseNumericField(line, fields["AccountClassificationAmount"], "AccountClassificationAmount")
+	if err != nil {
+		return nil, err
+	}
+
 	record := &CARSTASBETC{
 		RecordCode:                    extractField(line, fields["RecordCode"]),
 		PaymentID:                     extractFieldTrimmed(line, fields["PaymentID"]),
@@ -39,7 +44,7 @@ func (p *CommonParser) ParseCARSTASBETC(line string) (*CARSTASBETC, error) {
 		MainAccountCode:               extractFieldTrimmed(line, fields["MainAccountCode"]),
 		SubAccountCode:                extractFieldTrimmed(line, fields["SubAccountCode"]),
 		BusinessEventTypeCode:         extractFieldTrimmed(line, fields["BusinessEventTypeCode"]),
-		AccountClassificationAmount:   parseAmount(extractField(line, fields["AccountClassificationAmount"])),
+		AccountClassificationAmount:   amount,
 		IsCredit:                      extractFieldTrimmed(line, fields["IsCredit"]),
 	}
 
@@ -77,10 +82,19 @@ func (p *CommonParser) ParseScheduleTrailer(line string) (*ScheduleTrailer, erro
 		return nil, fmt.Errorf("no field definitions for schedule trailer")
 	}
 
+	count, err := parseNumericField(line, fields["ScheduleCount"], "ScheduleCount")
+	if err != nil {
+		return nil, err
+	}
+	amount, err := parseNumericField(line, fields["ScheduleAmount"], "ScheduleAmount")
+	if err != nil {
+		return nil, err
+	}
+
 	trailer := &ScheduleTrailer{
 		RecordCode:     extractField(line, fields["RecordCode"]),
-		ScheduleCount:  parseAmount(extractField(line, fields["ScheduleCount"])),
-		ScheduleAmount: parseAmount(extractField(line, fields["ScheduleAmount"])),
+		ScheduleCount:  count,
+		ScheduleAmount: amount,
 	}
 
 	return trailer, nil

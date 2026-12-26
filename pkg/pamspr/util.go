@@ -275,6 +275,16 @@ func (fb *FileBuilder) Build() (*File, error) {
 		return nil, fmt.Errorf("build errors: %v", fb.errors)
 	}
 
+	// Reject negative amounts. The amount fields cannot store a sign.
+	if err := fb.validateNonNegativeAmounts(); err != nil {
+		return nil, err
+	}
+
+	// Reject unknown SEC codes.
+	if err := fb.validateSECCodes(); err != nil {
+		return nil, err
+	}
+
 	// Calculate schedule trailers
 	for _, schedule := range fb.file.Schedules {
 		switch s := schedule.(type) {
@@ -496,4 +506,43 @@ func (arp *AgencyReconcilementParser) ParseCCCReconcilement(recon string) map[st
 	// Filler at positions 4-99 (96 characters) - not included in result
 
 	return result
+}
+
+// validateNonNegativeAmounts rejects negative payment and CARS amounts.
+func (fb *FileBuilder) validateNonNegativeAmounts() error {
+	for i, schedule := range fb.file.Schedules {
+		for j, payment := range schedule.GetPayments() {
+			if payment.GetAmount() < 0 {
+				return fmt.Errorf("schedule %d payment %d: amount cannot be negative: %d", i, j, payment.GetAmount())
+			}
+			var cars []*CARSTASBETC
+			switch p := payment.(type) {
+			case *ACHPayment:
+				cars = p.CARSTASBETC
+			case *CheckPayment:
+				cars = p.CARSTASBETC
+			}
+			for _, c := range cars {
+				if c != nil && c.AccountClassificationAmount < 0 {
+					return fmt.Errorf("schedule %d payment %d: account classification amount cannot be negative: %d", i, j, c.AccountClassificationAmount)
+				}
+			}
+		}
+	}
+	return nil
+}
+
+// validateSECCodes rejects an ACH schedule whose SEC code is not CCD, PPD, IAT or CTX.
+func (fb *FileBuilder) validateSECCodes() error {
+	for i, schedule := range fb.file.Schedules {
+		achSchedule, ok := schedule.(*ACHSchedule)
+		if !ok || achSchedule.Header == nil {
+			continue
+		}
+		sec := strings.TrimSpace(achSchedule.Header.StandardEntryClassCode)
+		if !ValidSECCodes[sec] {
+			return fmt.Errorf("schedule %d: invalid SEC code %q: must be CCD, PPD, IAT or CTX", i, sec)
+		}
+	}
+	return nil
 }

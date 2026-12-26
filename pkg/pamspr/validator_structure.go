@@ -1,6 +1,9 @@
 package pamspr
 
-import "fmt"
+import (
+	"fmt"
+	"strings"
+)
 
 // ValidateFileStructure validates the overall structure and rules of a PAM SPR file
 func (v *Validator) ValidateFileStructure(file *File) error {
@@ -16,6 +19,11 @@ func (v *Validator) ValidateFileStructure(file *File) error {
 
 	// Validate ACH-specific rules
 	if err := v.validateACHRules(file); err != nil {
+		return err
+	}
+
+	// Validate SEC codes
+	if err := v.validateSECCodes(file); err != nil {
 		return err
 	}
 
@@ -138,6 +146,26 @@ func (v *Validator) validateACHScheduleCTXPayments(schedule *ACHSchedule) error 
 func (v *Validator) validateSameDayACHIfApplicable(file *File) error {
 	if file.Header != nil && file.Header.IsRequestedForSameDayACH == SDAFlagEnabled {
 		return v.ValidateSameDayACH(file)
+	}
+	return nil
+}
+
+// validateSECCodes rejects an ACH schedule whose SEC code is not CCD, PPD, IAT or CTX.
+func (v *Validator) validateSECCodes(file *File) error {
+	for i, schedule := range file.Schedules {
+		achSchedule, ok := schedule.(*ACHSchedule)
+		if !ok || achSchedule.Header == nil {
+			continue
+		}
+		sec := strings.TrimSpace(achSchedule.Header.StandardEntryClassCode)
+		if !ValidSECCodes[sec] {
+			return ValidationError{
+				Field:   fmt.Sprintf("Schedule[%d].StandardEntryClassCode", i),
+				Value:   sec,
+				Rule:    "valid_values",
+				Message: "SEC code must be CCD, PPD, IAT or CTX",
+			}
+		}
 	}
 	return nil
 }

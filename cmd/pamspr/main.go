@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log"
 	"os"
+	"strings"
 
 	"github.com/moov-io/pamspr/pkg/pamspr"
 )
@@ -13,7 +14,7 @@ func main() {
 	var (
 		validate = flag.Bool("validate", false, "Validate a PAM SPR file")
 		info     = flag.Bool("info", false, "Display file information")
-		convert  = flag.Bool("convert", false, "Convert file to JSON")
+		convert  = flag.Bool("convert", false, "Convert file to JSON (not implemented)")
 		create   = flag.String("create", "", "Create a sample file (ach or check)")
 		input    = flag.String("input", "", "Input file path")
 		output   = flag.String("output", "", "Output file path")
@@ -50,6 +51,7 @@ func main() {
 
 	default:
 		flag.Usage()
+		os.Exit(2)
 	}
 }
 
@@ -105,26 +107,26 @@ func displayFileInfo(filename string) {
 
 	fmt.Println("PAM SPR File Information")
 	fmt.Println("========================")
-	fmt.Printf("Input System: %s\n", pamFile.Header.InputSystem)
-	fmt.Printf("Version: %s\n", pamFile.Header.StandardPaymentVersion)
-	fmt.Printf("Same Day ACH: %s\n", pamFile.Header.IsRequestedForSameDayACH)
+	fmt.Printf("Input System: %s\n", strings.TrimSpace(pamFile.Header.InputSystem))
+	fmt.Printf("Version: %s\n", strings.TrimSpace(pamFile.Header.StandardPaymentVersion))
+	fmt.Printf("Same Day ACH: %s\n", strings.TrimSpace(pamFile.Header.IsRequestedForSameDayACH))
 	fmt.Printf("\nSchedules: %d\n", len(pamFile.Schedules))
 
 	for i, schedule := range pamFile.Schedules {
 		fmt.Printf("\nSchedule %d:\n", i+1)
-		fmt.Printf("  Number: %s\n", schedule.GetScheduleNumber())
+		fmt.Printf("  Number: %s\n", strings.TrimSpace(schedule.GetScheduleNumber()))
 
 		switch s := schedule.(type) {
 		case *pamspr.ACHSchedule:
 			fmt.Printf("  Type: ACH\n")
-			fmt.Printf("  SEC Code: %s\n", s.Header.StandardEntryClassCode)
-			fmt.Printf("  ALC: %s\n", s.Header.AgencyLocationCode)
-			fmt.Printf("  Payment Type: %s\n", s.Header.PaymentTypeCode)
+			fmt.Printf("  SEC Code: %s\n", strings.TrimSpace(s.Header.StandardEntryClassCode))
+			fmt.Printf("  ALC: %s\n", strings.TrimSpace(s.Header.AgencyLocationCode))
+			fmt.Printf("  Payment Type: %s\n", strings.TrimSpace(s.Header.PaymentTypeCode))
 		case *pamspr.CheckSchedule:
 			fmt.Printf("  Type: Check\n")
-			fmt.Printf("  Enclosure: %s\n", s.Header.CheckPaymentEnclosureCode)
-			fmt.Printf("  ALC: %s\n", s.Header.AgencyLocationCode)
-			fmt.Printf("  Payment Type: %s\n", s.Header.PaymentTypeCode)
+			fmt.Printf("  Enclosure: %s\n", strings.TrimSpace(s.Header.CheckPaymentEnclosureCode))
+			fmt.Printf("  ALC: %s\n", strings.TrimSpace(s.Header.AgencyLocationCode))
+			fmt.Printf("  Payment Type: %s\n", strings.TrimSpace(s.Header.PaymentTypeCode))
 		}
 
 		payments := schedule.GetPayments()
@@ -140,9 +142,9 @@ func displayFileInfo(filename string) {
 			payment := payments[j]
 			fmt.Printf("    Payment %d: ID=%s, Amount=$%.2f, Payee=%s\n",
 				j+1,
-				payment.GetPaymentID(),
+				strings.TrimSpace(payment.GetPaymentID()),
 				float64(payment.GetAmount())/100,
-				payment.GetPayeeName())
+				strings.TrimSpace(payment.GetPayeeName()))
 		}
 
 		if len(payments) > 3 {
