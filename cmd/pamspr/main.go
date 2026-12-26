@@ -84,6 +84,27 @@ func validateFile(filename string) {
 		log.Fatalf("Same Day ACH validation failed: %v", err)
 	}
 
+	// Validate the file header
+	if err := validator.ValidateFileHeader(pamFile.Header); err != nil {
+		log.Fatalf("File header validation failed: %v", err)
+	}
+
+	// Validate each payment
+	for i, schedule := range pamFile.Schedules {
+		for j, payment := range schedule.GetPayments() {
+			var err error
+			switch p := payment.(type) {
+			case *pamspr.ACHPayment:
+				err = validator.ValidateACHPayment(p)
+			case *pamspr.CheckPayment:
+				err = validator.ValidateCheckPayment(p)
+			}
+			if err != nil {
+				log.Fatalf("Payment validation failed: schedule %d, payment %d: %v", i+1, j+1, err)
+			}
+		}
+	}
+
 	fmt.Println("✓ File validation passed")
 	fmt.Printf("  Schedules: %d\n", len(pamFile.Schedules))
 	fmt.Printf("  Total Payments: %d\n", pamFile.Trailer.TotalCountPayments)

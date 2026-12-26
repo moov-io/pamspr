@@ -186,7 +186,7 @@ func (v *Validator) ValidateACHPayment(payment *ACHPayment) error {
 	}
 
 	// TIN validation
-	if payment.TIN != "" && !v.isValidTIN(payment.TIN) {
+	if strings.TrimSpace(payment.TIN) != "" && !v.isValidTIN(payment.TIN) {
 		return ValidationError{
 			Field:   "TIN",
 			Value:   payment.TIN,
@@ -260,7 +260,7 @@ func (v *Validator) ValidateCheckPayment(payment *CheckPayment) error {
 	}
 
 	// TIN validation
-	if payment.TIN != "" && !v.isValidTIN(payment.TIN) {
+	if strings.TrimSpace(payment.TIN) != "" && !v.isValidTIN(payment.TIN) {
 		return ValidationError{
 			Field:   "TIN",
 			Value:   payment.TIN,
