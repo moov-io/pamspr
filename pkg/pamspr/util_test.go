@@ -939,3 +939,39 @@ func BenchmarkFormatTIN(b *testing.B) {
 		FormatTIN(tin, "1")
 	}
 }
+
+func TestFileBuilder_Build_RejectsNegativeAmount(t *testing.T) {
+	_, err := NewFileBuilder().
+		WithHeader("TEST SYSTEM", "502", false).
+		StartACHSchedule("000000000001", "Vendor", "12345678", "PPD").
+		AddACHPayment(&ACHPayment{Amount: -100, PayeeName: "JOHN DOE", PaymentID: "PAY001"}).
+		Build()
+	if err == nil {
+		t.Fatal("Build() error = nil, want an error for a negative amount")
+	}
+	if !strings.Contains(err.Error(), "negative") {
+		t.Errorf("Build() error = %q, want it to contain %q", err.Error(), "negative")
+	}
+}
+
+func TestFileBuilder_Build_RejectsUnknownSECCode(t *testing.T) {
+	_, err := NewFileBuilder().
+		WithHeader("TEST SYSTEM", "502", false).
+		StartACHSchedule("000000000001", "Vendor", "12345678", "XYZ").
+		AddACHPayment(&ACHPayment{Amount: 100, PayeeName: "JOHN DOE", PaymentID: "PAY001"}).
+		Build()
+	if err == nil {
+		t.Fatal("Build() error = nil, want an error for SEC code XYZ")
+	}
+
+	for _, sec := range []string{"CCD", "PPD", "CTX"} {
+		_, err := NewFileBuilder().
+			WithHeader("TEST SYSTEM", "502", false).
+			StartACHSchedule("000000000001", "Vendor", "12345678", sec).
+			AddACHPayment(&ACHPayment{Amount: 100, PayeeName: "JOHN DOE", PaymentID: "PAY001"}).
+			Build()
+		if err != nil {
+			t.Errorf("Build() with SEC code %s error = %v", sec, err)
+		}
+	}
+}

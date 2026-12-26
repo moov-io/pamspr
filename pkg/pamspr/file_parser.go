@@ -57,11 +57,24 @@ func (p *FileParser) ParseFileTrailer(line string) (*FileTrailer, error) {
 		return nil, fmt.Errorf("no field definitions for file trailer")
 	}
 
+	records, err := parseNumericField(line, fields["TotalCountRecords"], "TotalCountRecords")
+	if err != nil {
+		return nil, err
+	}
+	payments, err := parseNumericField(line, fields["TotalCountPayments"], "TotalCountPayments")
+	if err != nil {
+		return nil, err
+	}
+	amount, err := parseNumericField(line, fields["TotalAmountPayments"], "TotalAmountPayments")
+	if err != nil {
+		return nil, err
+	}
+
 	trailer := &FileTrailer{
 		RecordCode:          extractField(line, fields["RecordCode"]),
-		TotalCountRecords:   parseAmount(extractField(line, fields["TotalCountRecords"])),
-		TotalCountPayments:  parseAmount(extractField(line, fields["TotalCountPayments"])),
-		TotalAmountPayments: parseAmount(extractField(line, fields["TotalAmountPayments"])),
+		TotalCountRecords:   records,
+		TotalCountPayments:  payments,
+		TotalAmountPayments: amount,
 	}
 
 	return trailer, nil
@@ -86,11 +99,30 @@ func extractFieldTrimmed(line string, field FieldDefinition) string {
 	return value
 }
 
-func parseAmount(s string) int64 {
+// parseAmount converts a numeric field to an int64.
+// A blank field is 0. A field that is not numeric is an error.
+func parseAmount(s string) (int64, error) {
 	s = strings.TrimSpace(s)
 	if s == "" {
-		return 0
+		return 0, nil
 	}
-	amount, _ := strconv.ParseInt(s, 10, 64)
-	return amount
+	for i := 0; i < len(s); i++ {
+		if s[i] < '0' || s[i] > '9' {
+			return 0, fmt.Errorf("invalid numeric value %q", s)
+		}
+	}
+	amount, err := strconv.ParseInt(s, 10, 64)
+	if err != nil {
+		return 0, fmt.Errorf("invalid numeric value %q: %w", s, err)
+	}
+	return amount, nil
+}
+
+// parseNumericField parses a numeric field and names the field in the error.
+func parseNumericField(line string, field FieldDefinition, name string) (int64, error) {
+	value, err := parseAmount(extractField(line, field))
+	if err != nil {
+		return 0, fmt.Errorf("%s: %w", name, err)
+	}
+	return value, nil
 }

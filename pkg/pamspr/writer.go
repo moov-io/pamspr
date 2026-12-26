@@ -112,6 +112,11 @@ func (w *Writer) WriteScheduleHeader(schedule Schedule) error {
 
 	switch s := schedule.(type) {
 	case *ACHSchedule:
+		if w.config.EnableValidation && s.Header != nil {
+			if sec := strings.TrimSpace(s.Header.StandardEntryClassCode); !ValidSECCodes[sec] {
+				return fmt.Errorf("invalid SEC code %q: must be CCD, PPD, IAT or CTX", sec)
+			}
+		}
 		line, err = w.formatACHScheduleHeader(s.Header)
 	case *CheckSchedule:
 		line, err = w.formatCheckScheduleHeader(s.Header)
@@ -357,7 +362,9 @@ func (w *Writer) formatACHPayment(payment *ACHPayment) (string, error) {
 
 	w.appendField(payment.RecordCode, 2)
 	w.appendField(payment.AgencyAccountIdentifier, 16)
-	w.appendAmount(payment.Amount, 10)
+	if err := w.appendAmount(payment.Amount, 10); err != nil {
+		return "", err
+	}
 	w.appendField(payment.AgencyPaymentTypeCode, 1)
 	w.appendField(payment.IsTOP_Offset, 1)
 	w.appendField(payment.PayeeName, 35)
@@ -398,7 +405,9 @@ func (w *Writer) formatCheckPayment(payment *CheckPayment) (string, error) {
 
 	w.appendField(payment.RecordCode, 2)
 	w.appendField(payment.AgencyAccountIdentifier, 16)
-	w.appendAmount(payment.Amount, 10)
+	if err := w.appendAmount(payment.Amount, 10); err != nil {
+		return "", err
+	}
 	w.appendField(payment.AgencyPaymentTypeCode, 1)
 	w.appendField(payment.IsTOP_Offset, 1)
 	w.appendField(payment.PayeeName, 35)
@@ -470,7 +479,9 @@ func (w *Writer) formatCARSTASBETC(cars *CARSTASBETC) (string, error) {
 	w.appendField(cars.MainAccountCode, 4)
 	w.appendField(cars.SubAccountCode, 3)
 	w.appendField(cars.BusinessEventTypeCode, 8)
-	w.appendAmount(cars.AccountClassificationAmount, 10)
+	if err := w.appendAmount(cars.AccountClassificationAmount, 10); err != nil {
+		return "", err
+	}
 	w.appendField(cars.IsCredit, 1)
 	w.appendFiller(785)
 
@@ -513,7 +524,9 @@ func (w *Writer) formatScheduleTrailer(trailer *ScheduleTrailer) (string, error)
 	w.appendFiller(10)
 	w.appendNumeric(fmt.Sprintf("%d", trailer.ScheduleCount), 8)
 	w.appendFiller(3)
-	w.appendAmount(trailer.ScheduleAmount, 15)
+	if err := w.appendAmount(trailer.ScheduleAmount, 15); err != nil {
+		return "", err
+	}
 	w.appendFiller(812)
 
 	return w.lineBuffer.String(), nil
@@ -526,7 +539,9 @@ func (w *Writer) formatFileTrailer(trailer *FileTrailer) (string, error) {
 	w.appendField(trailer.RecordCode, 2)
 	w.appendNumeric(fmt.Sprintf("%d", trailer.TotalCountRecords), 18)
 	w.appendNumeric(fmt.Sprintf("%d", trailer.TotalCountPayments), 18)
-	w.appendAmount(trailer.TotalAmountPayments, 18)
+	if err := w.appendAmount(trailer.TotalAmountPayments, 18); err != nil {
+		return "", err
+	}
 	w.appendFiller(794)
 
 	return w.lineBuffer.String(), nil
@@ -582,15 +597,17 @@ func (w *Writer) appendNumeric(value string, length int) {
 	}
 }
 
-func (w *Writer) appendAmount(cents int64, length int) {
-	// Handle negative amounts
-	amount := cents
-	if amount < 0 {
-		amount = -amount
+// appendAmount writes an amount field. A negative amount is an error,
+// because the field cannot store a sign and the absolute value would
+// not match the totals.
+func (w *Writer) appendAmount(cents int64, length int) error {
+	if cents < 0 {
+		return fmt.Errorf("amount cannot be negative: %d", cents)
 	}
 
-	amountStr := fmt.Sprintf("%d", amount)
+	amountStr := fmt.Sprintf("%d", cents)
 	w.appendNumeric(amountStr, length)
+	return nil
 }
 
 func (w *Writer) appendFiller(length int) {

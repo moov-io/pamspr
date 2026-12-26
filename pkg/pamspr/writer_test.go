@@ -302,3 +302,60 @@ func TestWriter_GetStats(t *testing.T) {
 		t.Errorf("Expected total amount 100000, got %d", totalAmount)
 	}
 }
+
+func TestWriter_Write_RejectsNegativeAmount(t *testing.T) {
+	file, err := NewFileBuilder().
+		WithHeader("TEST SYSTEM", "502", false).
+		StartACHSchedule("000000000001", "Vendor", "12345678", "PPD").
+		AddACHPayment(&ACHPayment{
+			Amount:              100,
+			PayeeName:           "JOHN DOE",
+			RoutingNumber:       "021000021",
+			AccountNumber:       "1234567890",
+			ACH_TransactionCode: "22",
+			PaymentID:           "PAY001",
+		}).
+		Build()
+	if err != nil {
+		t.Fatalf("Build() error = %v", err)
+	}
+	file.Schedules[0].(*ACHSchedule).Payments[0].(*ACHPayment).Amount = -100
+
+	var buf bytes.Buffer
+	err = NewWriter(&buf).Write(file)
+	if err == nil {
+		t.Fatal("Write() error = nil, want an error for a negative amount")
+	}
+	if !strings.Contains(err.Error(), "negative") {
+		t.Errorf("Write() error = %q, want it to contain %q", err.Error(), "negative")
+	}
+
+	// A negative check amount is also an error.
+	checkFile, err := NewFileBuilder().
+		WithHeader("TEST SYSTEM", "502", false).
+		StartCheckSchedule("000000000002", "Vendor", "12345678", "stub").
+		AddCheckPayment(&CheckPayment{Amount: 100, PayeeName: "ACME", PaymentID: "CHK001"}).
+		Build()
+	if err != nil {
+		t.Fatalf("Build() error = %v", err)
+	}
+	checkFile.Schedules[0].(*CheckSchedule).Payments[0].(*CheckPayment).Amount = -100
+	buf.Reset()
+	if err := NewWriter(&buf).Write(checkFile); err == nil {
+		t.Fatal("Write() error = nil, want an error for a negative check amount")
+	} else if !strings.Contains(err.Error(), "negative") {
+		t.Errorf("Write() error = %q, want it to contain %q", err.Error(), "negative")
+	}
+}
+
+func TestWriter_WriteScheduleHeader_RejectsUnknownSECCode(t *testing.T) {
+	var buf bytes.Buffer
+	w := NewWriter(&buf)
+	if err := w.WriteFileHeader(&FileHeader{RecordCode: "H ", InputSystem: "TEST", StandardPaymentVersion: "502", IsRequestedForSameDayACH: "0"}); err != nil {
+		t.Fatalf("WriteFileHeader() error = %v", err)
+	}
+	schedule := &ACHSchedule{Header: &ACHScheduleHeader{RecordCode: "01", StandardEntryClassCode: "XYZ"}}
+	if err := w.WriteScheduleHeader(schedule); err == nil {
+		t.Fatal("WriteScheduleHeader() error = nil, want an error for SEC code XYZ")
+	}
+}

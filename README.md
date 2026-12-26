@@ -36,7 +36,7 @@ The library supports both **ACH (Automated Clearing House)** and **Check** payme
 
 ### Performance & Scalability
 - ✅ **Streaming Processing**: Memory-efficient handling of gigabyte-sized files
-- ✅ **Constant Memory Usage**: Process any file size with predictable memory footprint
+- ✅ **Constant Memory Usage**: The streaming methods process any file size with a predictable memory footprint
 - ✅ **Configurable Buffering**: Tunable buffer sizes for optimal throughput
 - ✅ **Payment-Only Mode**: Fast processing when full file structure isn't needed
 - ✅ **Structure Validation**: Quick file validation without object creation
@@ -354,11 +354,11 @@ pamspr -convert -input payments.spr -output payments.json
 
 ## Performance & Memory Management
 
-The PAM SPR library is designed to handle files of any size efficiently through streaming processing. All `Reader` and `Writer` instances use streaming algorithms that maintain constant memory usage regardless of file size.
+The PAM SPR library is designed to handle files of any size efficiently through streaming processing. The streaming methods keep memory usage constant regardless of file size. `Read`, `ReadAll` and the CLI `-validate` and `-info` commands build the full file in memory, so their memory usage grows with the file size.
 
 ### Memory-Efficient Processing
 
-The library uses a streaming approach by default, providing:
+The streaming methods (`ProcessFile`, `ProcessPaymentsOnly` and `ValidateFileStructureOnly`) provide:
 
 - **Constant Memory Usage**: Process any file size with predictable memory footprint (~64KB)
 - **Fast Processing**: Optimized for high-throughput scenarios
@@ -372,7 +372,7 @@ writer := pamspr.NewWriter(output) // Memory-efficient streaming
 
 #### Performance Characteristics
 
-| File Size | Memory Usage | Processing Speed | Notes |
+| File Size | Memory Usage (streaming methods) | Processing Speed | Notes |
 |-----------|--------------|------------------|--------|
 | 1MB | ~64KB | **High** | Fast startup |
 | 100MB | ~64KB | **High** | Constant memory |
@@ -527,7 +527,7 @@ Track processing performance with built-in statistics:
 reader := pamspr.NewReader(file)
 
 // Process file...
-err := reader.ProcessPaymentsOnly(paymentCallback)
+err := reader.ProcessFile(scheduleCallback, paymentCallback, nil)
 
 // Get statistics
 stats := reader.GetStats()
@@ -832,8 +832,8 @@ go build -o bin/pamspr cmd/pamspr/main.go
 # Format code
 go fmt ./...
 
-# Run linter
-golangci-lint run
+# Run tests and linters (same checks as CI)
+make check
 ```
 
 ## Contributing & Making the Library More Robust
