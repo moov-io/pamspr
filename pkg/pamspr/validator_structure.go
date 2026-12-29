@@ -35,6 +35,22 @@ func (v *Validator) validateRequiredComponents(file *File) error {
 	if file.Trailer == nil {
 		return NewFieldRequiredError("FileTrailer")
 	}
+	if len(file.Schedules) == 0 {
+		return ValidationError{
+			Field:   "Schedules",
+			Rule:    "required",
+			Message: "file must contain at least one schedule",
+		}
+	}
+	for i, schedule := range file.Schedules {
+		if len(schedule.GetPayments()) == 0 {
+			return ValidationError{
+				Field:   fmt.Sprintf("Schedule[%d]", i),
+				Rule:    "required",
+				Message: "schedule must contain at least one payment",
+			}
+		}
+	}
 	return nil
 }
 
