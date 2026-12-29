@@ -606,6 +606,9 @@ func (w *Writer) appendAmount(cents int64, length int) error {
 	}
 
 	amountStr := fmt.Sprintf("%d", cents)
+	if len(amountStr) > length {
+		return fmt.Errorf("amount %d does not fit in %d digits", cents, length)
+	}
 	w.appendNumeric(amountStr, length)
 	return nil
 }

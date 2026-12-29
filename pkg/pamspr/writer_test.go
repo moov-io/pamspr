@@ -359,3 +359,28 @@ func TestWriter_WriteScheduleHeader_RejectsUnknownSECCode(t *testing.T) {
 		t.Fatal("WriteScheduleHeader() error = nil, want an error for SEC code XYZ")
 	}
 }
+
+func TestWriter_AmountFieldLimits(t *testing.T) {
+	var buf bytes.Buffer
+	if err := NewWriter(&buf).Write(amountTestFile(t, 9_999_999_999)); err != nil {
+		t.Fatalf("Write() error for largest payment amount = %v", err)
+	}
+	lines := strings.Split(buf.String(), "\n")
+	if got := lines[2][18:28]; got != "9999999999" {
+		t.Errorf("payment amount field = %q, want 9999999999", got)
+	}
+
+	buf.Reset()
+	if err := NewWriter(&buf).Write(amountTestFile(t, 10_000_000_000)); err == nil {
+		t.Fatalf("Write() error = nil, want an error for an amount that does not fit")
+	} else if !strings.Contains(err.Error(), "does not fit") {
+		t.Errorf("Write() error = %q, want it to contain %q", err.Error(), "does not fit")
+	}
+
+	overflow := amountTestFile(t, 1500)
+	overflow.Schedules[0].GetPayments()[0].(*ACHPayment).CARSTASBETC[0].AccountClassificationAmount = 10_000_000_000
+	buf.Reset()
+	if err := NewWriter(&buf).Write(overflow); err == nil {
+		t.Fatal("Write() error = nil, want an error for a CARS amount that does not fit")
+	}
+}

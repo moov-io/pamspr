@@ -29,7 +29,8 @@ func (p *CommonParser) ParseCARSTASBETC(line string) (*CARSTASBETC, error) {
 
 	amount, err := parseNumericField(line, fields["AccountClassificationAmount"], "AccountClassificationAmount")
 	if err != nil {
-		return nil, err
+		// Spec field G.12: "If not numeric default to zero."
+		amount = 0
 	}
 
 	record := &CARSTASBETC{
