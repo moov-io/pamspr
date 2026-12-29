@@ -1,6 +1,8 @@
 package pamspr
 
 import (
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -853,5 +855,95 @@ func TestValidateFileStructure_RequiresSchedulesAndPayments(t *testing.T) {
 	}
 	if err := v.ValidateFileStructure(full); err != nil {
 		t.Errorf("ValidateFileStructure() error = %v, want nil", err)
+	}
+}
+
+func TestValidateACHPaymentAllZeroAccountNumber(t *testing.T) {
+	for _, tt := range []struct {
+		name    string
+		account string
+		wantErr bool
+	}{
+		{name: "blank", account: "                 ", wantErr: true},
+		{name: "all zeros", account: "00000000000000000", wantErr: true},
+		{name: "zeros with trailing spaces", account: "0000000000       ", wantErr: true},
+		{name: "zeros with leading spaces", account: "       0000000000", wantErr: true},
+		{name: "nonzero with padding", account: "0000000001       ", wantErr: false},
+		{name: "nonzero", account: "1234567890", wantErr: false},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			payment := &ACHPayment{
+				Amount:              1000,
+				PayeeName:           "JOHN DOE",
+				RoutingNumber:       "021000021",
+				AccountNumber:       tt.account,
+				ACH_TransactionCode: "22",
+				PaymentID:           "PAY001",
+			}
+			err := NewValidator().ValidateACHPayment(payment)
+			if tt.wantErr {
+				if err == nil {
+					t.Fatalf("ValidateACHPayment() error = nil, want an error for account %q", tt.account)
+				}
+				if !strings.Contains(err.Error(), "account number cannot be blank or all zeros") {
+					t.Errorf("ValidateACHPayment() error = %v, want an account number error", err)
+				}
+			} else if err != nil {
+				t.Errorf("ValidateACHPayment() error = %v, want nil", err)
+			}
+		})
+	}
+}
+
+func TestValidateSyntheticValidFiles(t *testing.T) {
+	files, err := filepath.Glob(filepath.Join("..", "..", "testdata", "synthetic", "valid", "*.spr"))
+	if err != nil || len(files) == 0 {
+		t.Fatalf("no synthetic valid files found: %v", err)
+	}
+	for _, path := range files {
+		t.Run(filepath.Base(path), func(t *testing.T) {
+			file, err := os.Open(path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer file.Close()
+
+			f, err := NewReader(file).Read()
+			if err != nil {
+				t.Fatalf("Read() error = %v", err)
+			}
+			v := NewValidator()
+			for _, check := range []struct {
+				name string
+				fn   func(*File) error
+			}{
+				{name: "structure", fn: v.ValidateFileStructure},
+				{name: "balancing", fn: v.ValidateBalancing},
+				{name: "same day ACH", fn: v.ValidateSameDayACH},
+			} {
+				if err := check.fn(f); err != nil {
+					t.Errorf("%s validation failed: %v", check.name, err)
+				}
+			}
+			if err := v.ValidateFileHeader(f.Header); err != nil {
+				t.Errorf("header validation failed: %v", err)
+			}
+			for i, schedule := range f.Schedules {
+				for j, payment := range schedule.GetPayments() {
+					var err error
+					switch p := payment.(type) {
+					case *ACHPayment:
+						err = v.ValidateACHPayment(p)
+					case *CheckPayment:
+						err = v.ValidateCheckPayment(p)
+					default:
+						t.Errorf("unexpected payment type %T", payment)
+					}
+					if err != nil {
+						t.Errorf("schedule %d, payment %d: %v", i+1, j+1, err)
+					}
+				}
+			}
+		})
 	}
 }

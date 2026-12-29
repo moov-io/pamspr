@@ -166,7 +166,7 @@ func (v *Validator) ValidateACHPayment(payment *ACHPayment) error {
 	}
 
 	// Account number validation
-	if strings.TrimSpace(payment.AccountNumber) == "" || strings.Trim(payment.AccountNumber, "0") == "" {
+	if strings.Trim(strings.TrimSpace(payment.AccountNumber), "0") == "" {
 		return ValidationError{
 			Field:   "AccountNumber",
 			Value:   payment.AccountNumber,
