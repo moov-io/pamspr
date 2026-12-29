@@ -1,6 +1,8 @@
 package pamspr
 
 import (
+	"bytes"
+	"strings"
 	"testing"
 )
 
@@ -361,5 +363,130 @@ func TestFileWithSchedules(t *testing.T) {
 	}
 	if file.Trailer.TotalAmountPayments != 300000 {
 		t.Errorf("Expected total amount 300000, got %d", file.Trailer.TotalAmountPayments)
+	}
+}
+
+func TestParseAmountRejectsNonNumeric(t *testing.T) {
+	tests := []struct {
+		name    string
+		input   string
+		want    int64
+		wantErr bool
+	}{
+		{name: "blank", input: "          ", want: 0},
+		{name: "zero padded", input: "0000001500", want: 1500},
+		{name: "letters", input: "0000ABC000", wantErr: true},
+		{name: "negative sign", input: "-000000100", wantErr: true},
+		{name: "plus sign", input: "+000000100", wantErr: true},
+		{name: "inner space", input: "0000 00100", wantErr: true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got, err := parseAmount(tt.input)
+			if (err != nil) != tt.wantErr {
+				t.Fatalf("parseAmount(%q) error = %v, wantErr %v", tt.input, err, tt.wantErr)
+			}
+			if got != tt.want {
+				t.Errorf("parseAmount(%q) = %d, want %d", tt.input, got, tt.want)
+			}
+		})
+	}
+}
+
+func TestReaderRejectsNonNumericAmount(t *testing.T) {
+	file, err := NewFileBuilder().
+		WithHeader("TEST SYSTEM", "502", false).
+		StartACHSchedule("000000000001", "Vendor", "12345678", "PPD").
+		AddACHPayment(&ACHPayment{
+			Amount:              150000,
+			PayeeName:           "JOHN DOE",
+			RoutingNumber:       "021000021",
+			AccountNumber:       "1234567890",
+			ACH_TransactionCode: "22",
+			PaymentID:           "PAY001",
+		}).
+		Build()
+	if err != nil {
+		t.Fatalf("Build() error = %v", err)
+	}
+
+	var buf bytes.Buffer
+	if err := NewWriter(&buf).Write(file); err != nil {
+		t.Fatalf("Write() error = %v", err)
+	}
+
+	lines := strings.Split(strings.TrimRight(buf.String(), "\n"), "\n")
+	// Amount is field 02.03, positions 19-28.
+	lines[2] = lines[2][:18] + "0000ABC000" + lines[2][28:]
+
+	_, err = NewReader(strings.NewReader(strings.Join(lines, "\n") + "\n")).Read()
+	if err == nil {
+		t.Fatal("Read() error = nil, want an error for a non-numeric amount")
+	}
+	if !strings.Contains(err.Error(), "invalid numeric value") {
+		t.Errorf("Read() error = %q, want it to contain %q", err.Error(), "invalid numeric value")
+	}
+}
+
+func amountTestFile(t *testing.T, amount int64) *File {
+	t.Helper()
+	f, err := NewFileBuilder().
+		WithHeader("TEST SYSTEM", "502", false).
+		StartACHSchedule("1", "Vendor", "12345678", "CCD").
+		AddACHPayment(&ACHPayment{
+			Amount:              amount,
+			PayeeName:           "JOHN DOE",
+			RoutingNumber:       "021000021",
+			AccountNumber:       "1234567890",
+			ACH_TransactionCode: "22",
+			PaymentID:           "PAY001",
+			CARSTASBETC:         []*CARSTASBETC{{RecordCode: "G ", PaymentID: "PAY001", AccountClassificationAmount: 1500}},
+		}).Build()
+	if err != nil {
+		t.Fatalf("Build() error = %v", err)
+	}
+	return f
+}
+
+// Spec field G.12: "If not numeric default to zero."
+func TestReaderCARSAmountNotNumericDefaultsToZero(t *testing.T) {
+	var buf bytes.Buffer
+	if err := NewWriter(&buf).Write(amountTestFile(t, 1500)); err != nil {
+		t.Fatal(err)
+	}
+	original := buf.String()
+	if !strings.HasPrefix(strings.Split(original, "\n")[3], "G ") {
+		t.Fatal("line 4 is not a CARS record")
+	}
+	for _, tt := range []struct {
+		value string
+		want  int64
+	}{
+		{value: "N/A       ", want: 0},
+		{value: "-000000100", want: 0},
+		{value: "          ", want: 0},
+		{value: "0000001500", want: 1500},
+	} {
+		t.Run(tt.value, func(t *testing.T) {
+			lines := strings.Split(original, "\n")
+			lines[3] = lines[3][:54] + tt.value + lines[3][64:]
+			f, err := NewReader(strings.NewReader(strings.Join(lines, "\n"))).Read()
+			if err != nil {
+				t.Fatalf("Read() error = %v", err)
+			}
+			payment := f.Schedules[0].GetPayments()[0].(*ACHPayment)
+			if got := payment.CARSTASBETC[0].AccountClassificationAmount; got != tt.want {
+				t.Errorf("AccountClassificationAmount = %d, want %d", got, tt.want)
+			}
+			if payment.Amount != 1500 {
+				t.Errorf("payment Amount = %d, want 1500", payment.Amount)
+			}
+
+			// The payment amount itself must still be numeric.
+			lines[2] = lines[2][:18] + "N/A       " + lines[2][28:]
+			if _, err := NewReader(strings.NewReader(strings.Join(lines, "\n"))).Read(); err == nil {
+				t.Error("Read() error = nil, want an error for a non-numeric payment amount")
+			}
+		})
 	}
 }

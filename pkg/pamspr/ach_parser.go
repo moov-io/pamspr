@@ -51,10 +51,15 @@ func (p *ACHParser) ParseACHPayment(line string) (*ACHPayment, error) {
 		return nil, fmt.Errorf("no field definitions for ACH payment")
 	}
 
+	amount, err := parseNumericField(line, fields["Amount"], "Amount")
+	if err != nil {
+		return nil, err
+	}
+
 	payment := &ACHPayment{
 		RecordCode:                   extractField(line, fields["RecordCode"]),
 		AgencyAccountIdentifier:      extractField(line, fields["AgencyAccountIdentifier"]),
-		Amount:                       parseAmount(extractField(line, fields["Amount"])),
+		Amount:                       amount,
 		AgencyPaymentTypeCode:        extractField(line, fields["AgencyPaymentTypeCode"]),
 		IsTOP_Offset:                 extractField(line, fields["IsTOP_Offset"]),
 		PayeeName:                    extractField(line, fields["PayeeName"]),

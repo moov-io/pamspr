@@ -248,5 +248,5 @@ func Example_validateFileStructureOnly() {
 	_ = time.Since(start)
 	stats := reader.GetStats()
 	fmt.Printf("lines=%d payments=%d schedules=%d\n", stats.LinesProcessed, stats.PaymentsProcessed, stats.SchedulesProcessed)
-	// Output is not asserted: line and payment counts are corrected in a companion change.
+	// This example does not assert its output.
 }
